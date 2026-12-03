@@ -164,7 +164,9 @@ public class Poster extends AccessibilityService {
 
     // Words for finding the way to the earnings (English + Khmer). Matched as "label contains word".
     static final String[] MENU_WORDS = {"Menu", "ម៉ឺនុយ"};
-    static final String[] DASHBOARD_WORDS = {"Professional dashboard", "ផ្ទាំងគ្រប់គ្រងអ្នកជំនាញ", "ផ្ទាំងគ្រប់គ្រង"};
+    // Known names first; then ANY item with "Dashboard" in it (Facebook renames it from time to time).
+    static final String[] DASHBOARD_WORDS = {"Creator Dashboard", "Professional dashboard", "Creator studio",
+            "ផ្ទាំងគ្រប់គ្រងអ្នកបង្កើត", "ផ្ទាំងគ្រប់គ្រងអ្នកជំនាញ", "Dashboard", "ផ្ទាំងគ្រប់គ្រង"};
     static final String[] EARNINGS_WORDS = {"Approximate earnings", "Estimated earnings", "Earnings", "Monetization",
             "Monetisation", "Content monetization", "ប្រាក់ចំណូល", "ការរកប្រាក់"};
 
@@ -193,7 +195,8 @@ public class Poster extends AccessibilityService {
         link.setPackage(FB);
         link.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         boolean opened = false;
-        if (getPackageManager().resolveActivity(link, 0) != null) {
+        boolean customLink = !Earnings.DEFAULT_LINK.equals(Earnings.earningsLink(this));
+        if (customLink && getPackageManager().resolveActivity(link, 0) != null) {
             try {
                 startActivity(link);
                 opened = true;
@@ -235,7 +238,7 @@ public class Poster extends AccessibilityService {
         boolean fb = root != null && root.getPackageName() != null && FB.contentEquals(root.getPackageName());
         if (!fb) {
             if (!viaMenu && now - stepAt > 10_000) {
-                logLine("Going to Menu → Professional dashboard…");
+                logLine("Going to ☰ Menu → Dashboard…");
                 openFacebookHome();
                 nextAt = now + 5000;
             }
@@ -257,7 +260,7 @@ public class Poster extends AccessibilityService {
             if (d != null && click(d)) {
                 dashOpened = true;
                 scrolls = 0;
-                logLine("Opened Professional dashboard");
+                logLine("Opened " + (d.getText() != null ? d.getText() : d.getContentDescription()));
                 nextAt = now + 5000;
                 return;
             }
@@ -280,7 +283,7 @@ public class Poster extends AccessibilityService {
         // 4) Link didn't lead to the dashboard: start again from Facebook's home screen.
         if (!viaMenu) {
             if (now - stepAt > 8_000) {
-                logLine("Going to Menu → Professional dashboard…");
+                logLine("Going to ☰ Menu → Dashboard…");
                 openFacebookHome();
                 nextAt = now + 5000;
             }
@@ -320,18 +323,25 @@ public class Poster extends AccessibilityService {
         return null;
     }
 
-    /** Facebook's Menu tab: its label starts with "Menu" (e.g. "Menu, tab 6 of 6"). */
+    /**
+     * Facebook's menu button: the ☰ at the top-left (tablets/new layout) or the Menu tab at the bottom.
+     * Its label contains "menu" — e.g. "Menu", "Open menu", "Menu, tab 6 of 6". Exact "Menu" wins.
+     */
     private AccessibilityNodeInfo findMenu(List<AccessibilityNodeInfo> all) {
+        AccessibilityNodeInfo partial = null;
         for (String w : MENU_WORDS) {
             String wl = w.toLowerCase(Locale.ROOT);
             for (AccessibilityNodeInfo n : all) {
                 if (!n.isVisibleToUser()) continue;
                 for (CharSequence t : new CharSequence[]{n.getContentDescription(), n.getText()}) {
-                    if (t != null && t.length() <= 40 && t.toString().trim().toLowerCase(Locale.ROOT).startsWith(wl)) return n;
+                    if (t == null || t.length() > 40) continue;
+                    String l = t.toString().trim().toLowerCase(Locale.ROOT);
+                    if (l.equals(wl)) return n;
+                    if (partial == null && l.contains(wl)) partial = n;
                 }
             }
         }
-        return null;
+        return partial;
     }
 
     private AccessibilityNodeInfo findScrollable(AccessibilityNodeInfo n) {
@@ -355,7 +365,7 @@ public class Poster extends AccessibilityService {
     /** What the app is doing, for the main screen. */
     public String status() {
         if (step == Step.IDLE) return "";
-        if (step == Step.EARNINGS) return viaMenu ? "Going to Menu → Professional dashboard → Earnings…"
+        if (step == Step.EARNINGS) return viaMenu ? "Going to ☰ Menu → Dashboard → Earnings…"
                 : "Reading your earnings in Facebook…";
         String n = video == null ? "" : video.name;
         switch (step) {

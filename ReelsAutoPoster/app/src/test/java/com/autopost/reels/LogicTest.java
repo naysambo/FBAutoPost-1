@@ -80,5 +80,7 @@ public class LogicTest {
         assertNull(e("My total earnings this year were amazing, I made so much money from my shop", "$500"));
         assertEquals(false, Earnings.looksLikeDashboard(Arrays.asList("News Feed", "What's on your mind?")));
         assertEquals(true, Earnings.looksLikeDashboard(Arrays.asList("Professional dashboard")));
+        assertEquals(true, Earnings.looksLikeDashboard(Arrays.asList("Creator Dashboard")));
+        assertEquals(true, Earnings.looksLikeDashboard(Arrays.asList("Page Dashboard")));
     }
 }

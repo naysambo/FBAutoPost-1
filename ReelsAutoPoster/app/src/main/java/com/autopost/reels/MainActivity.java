@@ -220,7 +220,7 @@ public class MainActivity extends Activity implements Poster.Listener {
         eb.addView(refresh, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         eb.addView(link, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         dash.addView(eb);
-        dash.addView(text("Refresh opens Facebook → Menu → Professional dashboard → Monetization by itself (about 30–60 s). "
+        dash.addView(text("Refresh opens Facebook → ☰ Menu → Creator / Professional Dashboard → Monetization by itself (about 30–60 s). "
                 + "It also updates every 6 hours after a reel, and whenever you open your earnings in Facebook.", 12, GREY, false));
 
         // 1. Folder
@@ -642,8 +642,8 @@ public class MainActivity extends Activity implements Poster.Listener {
         e.setSelectAllOnFocus(true);
         new AlertDialog.Builder(this)
                 .setTitle("Earnings page link")
-                .setMessage("Optional. The app tries this link first; if Facebook doesn't open your earnings from it, "
-                        + "the app goes Menu → Professional dashboard → Monetization by itself.")
+                .setMessage("Optional — leave it as it is. Only if you paste a different link will the app try it first; "
+                        + "otherwise it goes ☰ Menu → (any) Dashboard → Monetization by itself.")
                 .setView(e)
                 .setPositiveButton("Save", (d, w) -> Earnings.setEarningsLink(this, e.getText().toString()))
                 .setNeutralButton("Reset", (d, w) -> Earnings.setEarningsLink(this, "https://www.facebook.com/professional_dashboard/"))

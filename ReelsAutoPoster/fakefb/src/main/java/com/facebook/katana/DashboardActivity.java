@@ -6,13 +6,14 @@ import android.os.Bundle;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Fake Professional dashboard: earnings are one more tap away, under "Monetization". */
+/** Fake Creator Dashboard: earnings are one more tap away, under "Monetization". */
 public class DashboardActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         LinearLayout col = FakeFb.column(this);
-        col.addView(FakeFb.label(this, "Professional dashboard", 22));
+        String title = getIntent().getStringExtra("title");
+        col.addView(FakeFb.label(this, title == null ? "Creator Dashboard" : title, 22));
         col.addView(FakeFb.label(this, "Insights", 16));
         col.addView(FakeFb.label(this, "Views 12,345", 14));
         TextView mon = FakeFb.label(this, "Monetization", 18);

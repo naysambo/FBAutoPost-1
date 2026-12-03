@@ -254,19 +254,39 @@ public class EmulatorTest {
         assertFalse(started[0]);
     }
 
-    @Test
-    public void t7_readsEarnings() throws Exception {
+    private static void readEarningsVia(String dashName) throws Exception {
+        android.content.ContentValues v = new android.content.ContentValues();
+        v.put("dashName", dashName);
+        ctx().getContentResolver().update(FAKE, v, null, null);
         Earnings.clear(ctx());
-        // The link opens the feed (like real Facebook), so the app must go Menu → Professional dashboard → Monetization.
+        // Like real Facebook: no link opens the dashboard, so the app must go ☰ Menu → dashboard → Monetization.
         instr().runOnMainSync(() -> Poster.get().refreshEarnings());
         Thread.sleep(1000);
         waitIdle(150_000);
         Earnings.Earning e = Earnings.lastEarning(ctx());
-        assertNotNull("No earnings were read" + logs(), e);
-        assertTrue("Didn't go through the Menu" + logs(), String.join("\n", Poster.log()).contains("Opened Professional dashboard"));
+        assertNotNull("No earnings were read via " + dashName + logs(), e);
         assertEquals("$12.34", e.text);
         assertEquals(12.34, e.value, 1e-9);
         assertTrue(e.label, e.label.startsWith("Approximate earnings"));
+        assertTrue("Didn't open " + dashName + logs(), String.join("\n", Poster.log()).contains("Opened " + dashName));
+    }
+
+    @Test
+    public void t7_readsEarningsViaCreatorDashboard() throws Exception {
+        readEarningsVia("Creator Dashboard");
+    }
+
+    @Test
+    public void t7b_readsEarningsViaProfessionalDashboard() throws Exception {
+        readEarningsVia("Professional dashboard");
+    }
+
+    @Test
+    public void t7c_readsEarningsViaAnyDashboardName() throws Exception {
+        readEarningsVia("Page Dashboard"); // a name the app was never told about
+        android.content.ContentValues v = new android.content.ContentValues();
+        v.put("dashName", "Creator Dashboard");
+        ctx().getContentResolver().update(FAKE, v, null, null);
     }
 
     @Test

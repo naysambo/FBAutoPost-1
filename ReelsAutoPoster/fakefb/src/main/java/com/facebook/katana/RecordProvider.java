@@ -28,7 +28,9 @@ public class RecordProvider extends ContentProvider {
 
     @Override
     public int delete(Uri uri, String s, String[] a) {
+        String dash = FakeFb.prefs(getContext()).getString("dashName", null);
         FakeFb.prefs(getContext()).edit().clear().commit();
+        if (dash != null) FakeFb.prefs(getContext()).edit().putString("dashName", dash).commit();
         return 1;
     }
 
@@ -44,6 +46,11 @@ public class RecordProvider extends ContentProvider {
 
     @Override
     public int update(Uri uri, ContentValues v, String s, String[] a) {
+        // Test switch: what the menu calls the dashboard ("Creator Dashboard" or "Professional dashboard").
+        if (v != null && v.containsKey("dashName")) {
+            FakeFb.prefs(getContext()).edit().putString("dashName", v.getAsString("dashName")).commit();
+            return 1;
+        }
         return 0;
     }
 }

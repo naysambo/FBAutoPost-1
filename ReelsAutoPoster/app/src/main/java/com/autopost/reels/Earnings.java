@@ -77,7 +77,7 @@ public class Earnings {
 
     /** True if the screen looks like Facebook's dashboard / monetization pages. */
     public static boolean looksLikeDashboard(List<String> texts) {
-        String[] ctx = {"professional dashboard", "monetization", "monetisation", "payout",
+        String[] ctx = {"dashboard", "monetization", "monetisation", "payout",
                 "qualified views", "earnings rate", "ផ្ទាំងគ្រប់គ្រង", "ការរកប្រាក់"};
         for (String t : texts) {
             String l = t.toLowerCase(Locale.ROOT);
@@ -155,8 +155,10 @@ public class Earnings {
 
     // ---------- earnings settings ----------
 
+    public static final String DEFAULT_LINK = "https://www.facebook.com/professional_dashboard/";
+
     public static String earningsLink(Context c) {
-        return prefs(c).getString("earnLink", "https://www.facebook.com/professional_dashboard/");
+        return prefs(c).getString("earnLink", DEFAULT_LINK);
     }
 
     public static void setEarningsLink(Context c, String link) {

@@ -7,28 +7,34 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Fake Menu: a long list; "Professional dashboard" is far down, so it must be scrolled to. */
+/** Fake menu drawer, laid out like the user's Facebook: shortcut tiles including "Creator Dashboard". */
 public class MenuActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         ScrollView sv = new ScrollView(this);
         LinearLayout col = FakeFb.column(this);
-        col.addView(FakeFb.label(this, "Menu", 24));
-        String[] items = {"Friends", "Memories", "Saved", "Groups", "Video", "Marketplace", "Feeds", "Events",
-                "Gaming", "Pages", "Ads Manager", "Fundraisers", "Messenger Kids", "Weather", "Birthdays",
-                "Recent ad activity", "Orders and payments", "Avatars", "Games", "Climate Science Center"};
-        for (String it : items) {
-            TextView t = FakeFb.label(this, it, 18);
-            t.setPadding(24, 40, 24, 40);
-            col.addView(t);
+        col.addView(FakeFb.label(this, "Yara Sim", 20));
+        col.addView(FakeFb.label(this, "Your shortcuts", 14));
+        String dashName = FakeFb.prefs(this).getString("dashName", "Creator Dashboard");
+        String[][] tiles = {{"Friends (4 online)", dashName}, {"Groups", "Memories"},
+                {"Saved", "Reels"}, {"Marketplace", "Feeds"}};
+        for (String[] row : tiles) {
+            LinearLayout r = new LinearLayout(this);
+            for (String it : row) {
+                TextView t = FakeFb.label(this, it, 16);
+                t.setPadding(24, 36, 48, 36);
+                t.setClickable(true);
+                if (it.equals(dashName)) {
+                    t.setOnClickListener(v -> startActivity(new Intent(this, DashboardActivity.class).putExtra("title", dashName)));
+                }
+                r.addView(t);
+            }
+            col.addView(r);
         }
-        TextView dash = FakeFb.label(this, "Professional dashboard", 18);
-        dash.setPadding(24, 40, 24, 40);
-        dash.setClickable(true);
-        dash.setOnClickListener(v -> startActivity(new Intent(this, DashboardActivity.class)));
-        col.addView(dash);
-        col.addView(FakeFb.label(this, "Settings & privacy", 18));
+        col.addView(FakeFb.label(this, "See more", 16));
+        col.addView(FakeFb.label(this, "Help and support", 16));
+        col.addView(FakeFb.label(this, "Settings and privacy", 16));
         sv.addView(col);
         setContentView(sv);
     }
